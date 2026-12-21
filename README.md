@@ -29,7 +29,13 @@ design system as Hawkeye.
 | **Users** (admin) | |
 | ![Users](docs/screenshots/users.png) | |
 
-See all 8 screenshots on one page: [docs/screenshots.md](docs/screenshots.md).
+**ⓘ About** (top right, or `#about`) shows how an app sends swipes to EDS and reads the approved ones: a moving diagram of who talks to whom, the steps with copyable snippets, code examples and how each call is secured.
+
+| The About page | Who talks to whom, in order |
+|---|---|
+| ![About: what EDS is and how to connect your app](docs/screenshots/about.png) | ![The moving diagram of the messages between your app and EDS](docs/screenshots/about-flow.gif) |
+
+See all 10 screenshots on one page: [docs/screenshots.md](docs/screenshots.md).
 
 ## Run it
 

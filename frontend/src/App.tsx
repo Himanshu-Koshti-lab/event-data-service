@@ -10,6 +10,7 @@ import UserMenu from './components/UserMenu'
 import SwipesView, { type SwipeFilter } from './components/SwipesView'
 import { AccountView, UsersView } from './components/UsersView'
 import { Toast, type Notify } from './components/ui'
+import AboutButton from './components/About'
 
 const VIEWS: View[] = ['dashboard', 'swipes', 'cards', 'users', 'account']
 
@@ -127,6 +128,7 @@ function Console({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
               {c.state === 'PAUSED' ? '▶ Resume' : '❚❚ Pause'}
             </button>
           )}
+          <AboutButton />
           <UserMenu me={me} onAccount={() => setView('account')} onSignOut={onSignOut} />
         </header>
 
