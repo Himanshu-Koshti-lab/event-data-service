@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+### Added
+- **About** (`ⓘ About` at the top right, `#about`): how an app sends swipes to EDS and reads the approved ones. A moving diagram plays the messages
+  between your app and EDS in order, followed by the steps with copyable snippets, code examples and a
+  who-talks-to-whom table. No API change.
+
 ## 4.2.0 — 2026-12-19
 ### Changed
 - **Ocean-blue palette.** The accent is now the shared scale `#0077b6 #0096c7 #00b4d8 #48cae4 #90e0ef #ade8f4

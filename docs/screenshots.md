@@ -2,6 +2,8 @@
 
 All screenshots from the `screenshots/` folder, in file order.
 
+- [About flow](#about-flow)
+- [About](#about)
 - [Cards](#cards)
 - [Dashboard](#dashboard)
 - [Layout after swipes](#layout-after-swipes)
@@ -11,6 +13,14 @@ All screenshots from the `screenshots/` folder, in file order.
 - [Profile menu](#profile-menu)
 - [Swipes](#swipes)
 - [Users](#users)
+
+## About flow
+
+![About flow](screenshots/about-flow.gif)
+
+## About
+
+![About](screenshots/about.png)
 
 ## Cards
 
