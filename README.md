@@ -16,7 +16,7 @@ React UI.
   *Card swipe (EDS)*): a steady stream at N/s with a share built to be rejected, or N events of one kind.
 - **Layout as in Red Skull**: a toolbar with the page title and a consumer strip (topic · group, state, lag,
   processed) and Pause / Resume; the sidebar holds the views (collapse with « or Ctrl+B) and your
-  avatar at the top right opens the profile menu (theme, change password, sign out); a status bar shows live polling, the last update and whether actions are on.
+  avatar at the top right opens the profile menu (change password, sign out); a status bar shows live polling, the last update and whether actions are on.
 - **Sign-in** with two roles, **admin** and **viewer** (read-only): see
   [docs/security.md](docs/security.md).
 
