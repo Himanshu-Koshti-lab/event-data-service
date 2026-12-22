@@ -10,7 +10,7 @@
 	</parent>
 	<groupId>dev.eds</groupId>
 	<artifactId>eds</artifactId>
-	<version>4.2.0</version>
+	<version>4.3.0</version>
 	<name>eds</name>
 	<description>EDS (EventDataService): consumes card swipe events from Kafka, validates them and keeps swipe and rejection stats</description>
 
