@@ -6,6 +6,10 @@
   between your app and EDS in order, followed by the steps with copyable snippets, code examples and a
   who-talks-to-whom table. No API change.
 
+### Removed
+- **Dark theme.** EDS is light only: the Dark / Light switch is gone from the login page and the profile menu,
+  and a saved `eds.theme` choice is ignored.
+
 ## 4.2.0 — 2026-12-19
 ### Changed
 - **Ocean-blue palette.** The accent is now the shared scale `#0077b6 #0096c7 #00b4d8 #48cae4 #90e0ef #ade8f4

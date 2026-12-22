@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { auth, HEIMDALL_SIGN_IN_URL, type DevAccount, type Me } from '../api'
-import { ThemeSwitch } from '../theme'
 
 /** Why the last Heimdall sign-in came back without a session (?signin=… from the server). */
 const HEIMDALL_ERRORS: Record<string, string> = {
@@ -52,7 +51,6 @@ export default function Login({ onLogin, notice }: { onLogin: (me: Me) => void; 
 
   return (
     <div className="login-screen">
-      <ThemeSwitch className="login-theme" />
       <form className="login-card card" onSubmit={submit} aria-labelledby="login-title">
         <div className="login-brand">
           <img src="/favicon.svg" alt="" width={40} height={40} />

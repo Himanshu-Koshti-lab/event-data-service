@@ -34,7 +34,7 @@ function initiallyCollapsed() {
 }
 
 /**
- * Left rail, as in Red Skull: brand and views (the signed-in user, theme and sign-out are in the profile menu at the top right). The consumer's state lives
+ * Left rail, as in Red Skull: brand and views (the signed-in user, settings and sign-out are in the profile menu at the top right). The consumer's state lives
  * in the header strip, said once. Collapses to icons with the « button, Ctrl+B (⌘B) or the [ key.
  */
 export default function Sidebar({ view, onView, me }: { view: View; onView: (v: View) => void; me: Me; }) {
