@@ -20,7 +20,7 @@ Deployment of its own. It starts first; on the very first start EDS waits for th
 writes once PGaas delivers. Every EDS pod has its own agent; any of them can receive the delivery, and the
 credentials stay the same when an agent asks again.
 
-- **Only the agent has a Kubernetes token.** The pod runs as the ServiceAccount `eds-pgaas-agent` with
+- **Only the agent has a Kubernetes token.** The pod runs as the ServiceAccount `eds` with
   `automountServiceAccountToken: false`; the projected volume `agent-sa` (token, CA, namespace) is mounted into the
   agent container alone.
 - **The registry address did not change.** The Service `eds-pgaas-agent` selects the EDS pods and forwards its port

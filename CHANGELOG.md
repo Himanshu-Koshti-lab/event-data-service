@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+### Added
+- **ERS key and Heimdall client secret from Vault Manager.** In kind, the `vault-agent` init container reads them each time
+  the pod starts, with the pod's own ServiceAccount token: no vault credential is stored. Setup: `docs/vault.md`.
+
+### Changed
+- **The pod's ServiceAccount is now `eds`** (was `eds-pgaas-agent`), named after the app. The Service, Role and RoleBinding
+  `eds-pgaas-agent` keep their names, so the PGaas registry entry is unchanged. `make deploy` removes the old account.
+- In kind, a new EDS pod does not start when the vault is down, refuses access or lacks a key. The Secret `eds-ers-key` is
+  no longer used, and `make heimdall-secret` now only serves `make backend`.
+
 ## 4.3.1 — 2026-12-23
 ### Changed
 - **Bolder text.** The base font weight is 500 instead of 400, so body text no longer looks faint.

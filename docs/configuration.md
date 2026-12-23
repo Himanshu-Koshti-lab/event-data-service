@@ -19,7 +19,7 @@ Environment variables (defaults in `backend/src/main/resources/application.yml`)
 | `EDS_SESSION_IDLE_MINUTES` | `60` | session ends after this long without requests |
 | `EDS_SESSION_MAX_HOURS` | `12` | … or this long after sign-in |
 | `EDS_SECURE_COOKIE` | `false` | mark the session cookie Secure (behind an HTTPS proxy) |
-| `EDS_HEIMDALL_CLIENT_SECRET` | empty (off) | EDS's client secret at Heimdall. Set = **Sign in with Heimdall** next to passwords ([security.md](security.md#sign-in-with-heimdall)). In kind from the optional Secret `eds-heimdall` (`make heimdall-secret`) |
+| `EDS_HEIMDALL_CLIENT_SECRET` | empty (off) | EDS's client secret at Heimdall. Set = **Sign in with Heimdall** next to passwords ([security.md](security.md#sign-in-with-heimdall)). In kind from Vault Manager ([vault.md](vault.md)) |
 | `EDS_HEIMDALL_CLIENT_ID` | `eds` | EDS's client id at Heimdall |
 | `HEIMDALL_ISSUER` | `http://localhost:8196` | Heimdall's address as browsers see it, and the `iss` of its tokens |
 | `HEIMDALL_URL` | the issuer | where EDS itself reaches Heimdall for tokens and keys (kind: `http://heimdall.infra-dev.svc.cluster.local:8096`) |
