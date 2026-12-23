@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.4.0 — 2026-12-23
 ### Added
 - **ERS key and Heimdall client secret from Vault Manager.** In kind, the `vault-agent` init container reads them each time
   the pod starts, with the pod's own ServiceAccount token: no vault credential is stored. Setup: `docs/vault.md`.

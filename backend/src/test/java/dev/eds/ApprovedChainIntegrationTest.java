@@ -189,7 +189,8 @@ class ApprovedChainIntegrationTest {
 		ERS_STATUS.set(200);
 		ers.check();
 		await().atMost(Duration.ofSeconds(20)).until(() -> countWith("chain-3") == 1);
-		assertThat(publisher.status().backlog()).isZero();
+		// Marked published only after Kafka's acknowledgement, so a moment after the record is on the topic.
+		await().atMost(Duration.ofSeconds(10)).until(() -> publisher.status().backlog() == 0);
 		Thread.sleep(1500);
 		assertThat(countWith("chain-")).isEqualTo(3);
 	}
