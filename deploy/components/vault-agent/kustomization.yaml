@@ -5,17 +5,17 @@ kind: Component
 patches:
   # Take the Secrets eds-ers-key and eds-heimdall out of the pod: Spring ranks environment variables above imported files,
   # so an old value there would win over the vault's. "test" stops the build if the list in deploy/base/eds.yaml changes.
-  - target: {kind: Deployment, name: eds}
+  - target: {kind: Deployment, name: event-data-service}
     patch: |-
       - {op: test, path: /spec/template/spec/containers/0/envFrom/3/secretRef/name, value: eds-heimdall}
       - {op: remove, path: /spec/template/spec/containers/0/envFrom/3}
       - {op: test, path: /spec/template/spec/containers/0/envFrom/2/secretRef/name, value: eds-ers-key}
       - {op: remove, path: /spec/template/spec/containers/0/envFrom/2}
-  - target: {kind: Deployment, name: eds}
+  - target: {kind: Deployment, name: event-data-service}
     patch: |-
       apiVersion: apps/v1
       kind: Deployment
-      metadata: {name: eds}
+      metadata: {name: event-data-service}
       spec:
         template:
           spec:
@@ -37,7 +37,7 @@ patches:
                   readOnlyRootFilesystem: true
                   capabilities: {drop: [ALL]}
             containers:
-              - name: eds
+              - name: event-data-service
                 env:
                   # Spring Boot reads one property per file, named after the file.
                   - {name: SPRING_CONFIG_IMPORT, value: "configtree:/vault/secrets/"}

@@ -25,7 +25,7 @@ pgaas_db_env() {
   value=$(kubectl -n "$EDS_NS" get secret eds-db -o jsonpath='{.data.PGDATABASE}' 2>/dev/null)
   if [ -z "$value" ]; then
     _pgaas_fail "no Secret eds-db in the cluster yet. Run 'make deploy' once (it gets the database from PGaas),
-           or check: kubectl -n $EDS_NS logs deploy/eds -c pgaas-agent"
+           or check: kubectl -n $EDS_NS logs deploy/event-data-service -c pgaas-agent"
     return 1
   fi
   _pgaas_get() { kubectl -n "$EDS_NS" get secret eds-db -o jsonpath="{.data.$1}" | base64 -d; }
