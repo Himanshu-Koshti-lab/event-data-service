@@ -74,7 +74,7 @@ spec:
             capabilities: {drop: [ALL]}
       containers:
         - name: eds
-          image: eds:4.3.0                   # the release version: bumped with backend/pom.xml
+          image: eds:4.3.1                   # the release version: bumped with backend/pom.xml
           imagePullPolicy: IfNotPresent      # loaded into kind by `make deploy`, not pulled from a registry
           ports:
             - name: http

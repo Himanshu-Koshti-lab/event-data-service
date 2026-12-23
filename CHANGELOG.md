@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## 4.3.1 — 2026-12-23
 ### Changed
 - **Bolder text.** The base font weight is 500 instead of 400, so body text no longer looks faint.
 
