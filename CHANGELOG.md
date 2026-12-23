@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.5.0 — 2026-12-23
 ### Changed
 - **Full name in Kubernetes: `event-data-service`** (was `eds`). The Deployment, Service, container, image, ServiceAccount and labels, and
   `event-data-service-pgaas-agent` (was `eds-pgaas-agent`). The Vault Manager application is `event-data-service` too.

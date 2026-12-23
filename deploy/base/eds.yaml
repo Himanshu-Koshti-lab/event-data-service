@@ -74,7 +74,7 @@ spec:
             capabilities: {drop: [ALL]}
       containers:
         - name: event-data-service
-          image: event-data-service:4.4.0                   # the release version: bumped with backend/pom.xml
+          image: event-data-service:4.5.0                   # the release version: bumped with backend/pom.xml
           imagePullPolicy: IfNotPresent      # loaded into kind by `make deploy`, not pulled from a registry
           ports:
             - name: http
