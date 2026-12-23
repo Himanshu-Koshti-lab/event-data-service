@@ -117,6 +117,7 @@ EDS never keeps one.
 ## Docs
 
 - [Validation rules and rejection reasons](docs/validation.md)
+- [ERS key and Heimdall secret from Vault Manager](docs/vault.md)
 - [Sign-in and roles](docs/security.md)
 - [Architecture and data model](docs/architecture.md)
 - [Deployment to kind and the PGaas database](docs/deployment.md)

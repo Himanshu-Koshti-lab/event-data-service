@@ -12,8 +12,9 @@
 apiVersion: v1
 kind: ServiceAccount
 metadata:
-  name: eds-pgaas-agent
-  labels: {app.kubernetes.io/name: eds-pgaas-agent, app.kubernetes.io/part-of: eds}
+  # The pod's identity, named after the app. The Role, RoleBinding and Service below are pgaas-agent's.
+  name: eds
+  labels: {app.kubernetes.io/name: eds, app.kubernetes.io/part-of: eds}
 # No token mounted by default: eds.yaml mounts one into the agent container only, so the app has none.
 automountServiceAccountToken: false
 ---
@@ -38,7 +39,7 @@ metadata:
   name: eds-pgaas-agent
 roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: eds-pgaas-agent}
 subjects:
-  - {kind: ServiceAccount, name: eds-pgaas-agent}
+  - {kind: ServiceAccount, name: eds}
 ---
 # The address in the PGaas registry. It keeps its name, so the registry entry did not change when the agent moved
 # into EDS's pod: it now selects the EDS pods and reaches the sidecar's port.

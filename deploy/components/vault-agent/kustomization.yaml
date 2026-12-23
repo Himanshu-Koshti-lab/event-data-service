@@ -1,0 +1,53 @@
+# EDS reads EDS_ERS_KEY and EDS_HEIMDALL_CLIENT_SECRET from Vault Manager at startup, with no stored credential: vault-agent
+# signs in with the pod's own ServiceAccount token (docs/vault.md). An overlay turns it on under "components".
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+patches:
+  # Take the Secrets eds-ers-key and eds-heimdall out of the pod: Spring ranks environment variables above imported files,
+  # so an old value there would win over the vault's. "test" stops the build if the list in deploy/base/eds.yaml changes.
+  - target: {kind: Deployment, name: eds}
+    patch: |-
+      - {op: test, path: /spec/template/spec/containers/0/envFrom/3/secretRef/name, value: eds-heimdall}
+      - {op: remove, path: /spec/template/spec/containers/0/envFrom/3}
+      - {op: test, path: /spec/template/spec/containers/0/envFrom/2/secretRef/name, value: eds-ers-key}
+      - {op: remove, path: /spec/template/spec/containers/0/envFrom/2}
+  - target: {kind: Deployment, name: eds}
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata: {name: eds}
+      spec:
+        template:
+          spec:
+            initContainers:
+              - name: vault-agent
+                image: vault-agent:1.0.0
+                imagePullPolicy: IfNotPresent   # built and loaded into kind by `make agent-image` in the vault-manager repo
+                env:
+                  - {name: VAULT_URL, value: VAULT}   # set by the overlay
+                  - {name: VAULT_KEYS, value: "EDS_ERS_KEY,EDS_HEIMDALL_CLIENT_SECRET"}
+                volumeMounts:
+                  - {name: vault-token, mountPath: /var/run/secrets/vault, readOnly: true}
+                  - {name: vault-secrets, mountPath: /vault/secrets}
+                resources:
+                  requests: {cpu: 10m, memory: 32Mi}
+                  limits: {memory: 64Mi}
+                securityContext:
+                  allowPrivilegeEscalation: false
+                  readOnlyRootFilesystem: true
+                  capabilities: {drop: [ALL]}
+            containers:
+              - name: eds
+                env:
+                  # Spring Boot reads one property per file, named after the file.
+                  - {name: SPRING_CONFIG_IMPORT, value: "configtree:/vault/secrets/"}
+                volumeMounts:
+                  - {name: vault-secrets, mountPath: /vault/secrets, readOnly: true}
+            volumes:
+              # A token for the vault only (its audience), renewed by Kubernetes. It is no use on the Kubernetes API.
+              - name: vault-token
+                projected:
+                  sources:
+                    - serviceAccountToken: {path: token, audience: vault-manager, expirationSeconds: 600}
+              - name: vault-secrets
+                emptyDir: {medium: Memory, sizeLimit: 1Mi}

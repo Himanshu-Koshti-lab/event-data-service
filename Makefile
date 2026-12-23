@@ -91,7 +91,8 @@ pgaas-token:
 	    --dry-run=client -o yaml | kubectl apply -f - >/dev/null && echo "secret/eds-pgaas-token saved"
 	@kubectl -n $(NS) rollout restart deploy/eds >/dev/null 2>&1 || true
 
-## The client secret Heimdall showed once when the app "eds" was registered (Heimdall → My apps).
+## The client secret Heimdall showed once when the app "eds" was registered (Heimdall → My apps). For local runs
+## (`make backend`): in kind EDS takes it from Vault Manager (docs/vault.md).
 heimdall-secret:
 	@kubectl apply -f $(OVERLAY)/namespace.yaml >/dev/null
 	@printf "Heimdall client secret for eds: "; stty -echo 2>/dev/null; read secret; stty echo 2>/dev/null; echo; \
@@ -105,7 +106,7 @@ check-token:
 	  { echo "No PGaas app token yet: ask a PGaas admin to issue one for eds/$(ENV), then run: make pgaas-token"; exit 1; }
 
 ## The access key of EDS's producer registration in ERS (event card-swipe-approved, Kafka direct). Asks for it and
-## does not echo it. Until it is set and approved, approved swipes wait in the outbox.
+## does not echo it. Only for an overlay without vault-agent: otherwise EDS takes the key from Vault Manager (docs/vault.md).
 ers-key:
 	@kubectl apply -f $(OVERLAY)/namespace.yaml >/dev/null
 	@printf "ERS access key for eds (ers_…): "; stty -echo 2>/dev/null; read key; stty echo 2>/dev/null; echo; \
@@ -124,6 +125,8 @@ deploy: kafka-ready kind-load check-token
 	@# EDS waits for the Secret eds-db, which its pgaas-agent sidecar writes once PGaas sends the credentials.
 	kubectl -n $(NS) rollout status deploy/eds --timeout=300s || \
 	  { echo "Still waiting for the database: kubectl -n $(NS) logs deploy/eds -c pgaas-agent"; exit 1; }
+	@# The pod's ServiceAccount used to be called eds-pgaas-agent; now that no pod runs as it, it goes.
+	@kubectl -n $(NS) delete serviceaccount/eds-pgaas-agent --ignore-not-found >/dev/null
 	@echo "Now: make port-forward  ->  http://localhost:$(LOCAL_PORT)"
 
 status:

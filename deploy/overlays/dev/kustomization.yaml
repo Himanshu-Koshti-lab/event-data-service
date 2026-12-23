@@ -5,6 +5,9 @@ namespace: product-dev
 resources:
   - namespace.yaml
   - ../../base
+# The ERS key and Heimdall client secret come from Vault Manager (docs/vault.md). Remove to use the Secrets again.
+components:
+  - ../../components/vault-agent
 # The first logins, created on EDS's first start when the database has none. These are the same dev-only
 # passwords as the dev profile (`make backend`, docker compose); quick login is off, so the sign-in page doesn't show them.
 # A real environment would create this Secret by hand instead of keeping passwords in git.
@@ -26,6 +29,9 @@ patches:
         template:
           spec:
             initContainers:
+              - name: vault-agent
+                env:
+                  - {name: VAULT_URL, value: "http://vault-manager.infra-dev.svc.cluster.local:8080"}
               - name: pgaas-agent
                 env:
                   - {name: PGAAS_ENV, value: dev}
