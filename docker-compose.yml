@@ -8,7 +8,7 @@
 services:
   eds:
     build: .
-    image: eds:local
+    image: event-data-service:local
     network_mode: host        # serves on localhost:8097
     environment:
       - SPRING_DATASOURCE_URL

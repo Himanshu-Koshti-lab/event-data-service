@@ -17,14 +17,14 @@ secretGenerator:
       - EDS_ADMIN_PASSWORD=admin-dev-password
       - EDS_VIEWER_PASSWORD=viewer-dev-password
     options:
-      labels: {app.kubernetes.io/part-of: eds}
+      labels: {app.kubernetes.io/part-of: event-data-service}
 patches:
   # The pgaas-agent sidecar asks the PGaas of the same environment (in infra-dev) for the registry entry eds/dev.
-  - target: {kind: Deployment, name: eds}
+  - target: {kind: Deployment, name: event-data-service}
     patch: |-
       apiVersion: apps/v1
       kind: Deployment
-      metadata: {name: eds}
+      metadata: {name: event-data-service}
       spec:
         template:
           spec:
@@ -37,19 +37,19 @@ patches:
                   - {name: PGAAS_ENV, value: dev}
                   - {name: PGAAS_URL, value: "http://pgaas.infra-dev.svc.cluster.local:8090"}
   # The dev Kafka in infra-dev, run by Strimzi (Hawkeye repo, deploy/base/kafka.yaml). Dev also gets one-click dev login. Test events come from Hawkeye's Generate Events.
-  - target: {kind: Deployment, name: eds}
+  - target: {kind: Deployment, name: event-data-service}
     patch: |-
       apiVersion: apps/v1
       kind: Deployment
-      metadata: {name: eds}
+      metadata: {name: event-data-service}
       spec:
         template:
           spec:
             containers:
-              - name: eds
+              - name: event-data-service
                 env:
                   - {name: KAFKA_BOOTSTRAP_SERVERS, value: "kafka-kafka-bootstrap.infra-dev.svc:9092"}
-                  - {name: ERS_URL, value: "http://ers.product-dev.svc.cluster.local:8098"}
+                  - {name: ERS_URL, value: "http://event-register-service.product-dev.svc.cluster.local:8098"}
                   # Spring profile dev (application-dev.yml); quick login stays off (docs/security.md).
                   - {name: SPRING_PROFILES_ACTIVE, value: dev}
                   # Sign in with Heimdall: the issuer browsers use (its port-forward) and its in-cluster address.

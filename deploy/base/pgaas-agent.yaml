@@ -5,7 +5,7 @@
 # needs besides the container: its identity, what it may do, and the address PGaas delivers to.
 #
 # 1. PGaas lets it in because registry/databases.json in the PGaas repo lists
-#      {"app": "eds", "env": "dev", "url": "http://eds-pgaas-agent.product-dev.svc.cluster.local:8080"}
+#      {"app": "eds", "env": "dev", "url": "http://event-data-service-pgaas-agent.product-dev.svc.cluster.local:8080"}
 # 2. It proves who it is with the app token a PGaas admin issued (Registry screen), kept in the Secret
 #    "eds-pgaas-token" (`make pgaas-token`).
 # 3. PGaas creates eds-dev-host-request-db and POSTs the credentials, signed, to the url above.
@@ -13,8 +13,8 @@ apiVersion: v1
 kind: ServiceAccount
 metadata:
   # The pod's identity, named after the app. The Role, RoleBinding and Service below are pgaas-agent's.
-  name: eds
-  labels: {app.kubernetes.io/name: eds, app.kubernetes.io/part-of: eds}
+  name: event-data-service
+  labels: {app.kubernetes.io/name: event-data-service, app.kubernetes.io/part-of: event-data-service}
 # No token mounted by default: eds.yaml mounts one into the agent container only, so the app has none.
 automountServiceAccountToken: false
 ---
@@ -23,7 +23,7 @@ automountServiceAccountToken: false
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
-  name: eds-pgaas-agent
+  name: event-data-service-pgaas-agent
 rules:
   - apiGroups: [""]
     resources: [secrets]
@@ -36,20 +36,19 @@ rules:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
-  name: eds-pgaas-agent
-roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: eds-pgaas-agent}
+  name: event-data-service-pgaas-agent
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: event-data-service-pgaas-agent}
 subjects:
-  - {kind: ServiceAccount, name: eds}
+  - {kind: ServiceAccount, name: event-data-service}
 ---
-# The address in the PGaas registry. It keeps its name, so the registry entry did not change when the agent moved
-# into EDS's pod: it now selects the EDS pods and reaches the sidecar's port.
+# The address in the PGaas registry: it selects the EDS pods and reaches the sidecar's port.
 apiVersion: v1
 kind: Service
 metadata:
-  name: eds-pgaas-agent
-  labels: {app.kubernetes.io/name: eds-pgaas-agent, app.kubernetes.io/part-of: eds}
+  name: event-data-service-pgaas-agent
+  labels: {app.kubernetes.io/name: event-data-service-pgaas-agent, app.kubernetes.io/part-of: event-data-service}
 spec:
-  selector: {app.kubernetes.io/name: eds}
+  selector: {app.kubernetes.io/name: event-data-service}
   # Route to the agent even while the pod is not Ready: the app only becomes Ready after the agent has written the
   # Secret it needs, so on a first install a Service of ready pods only would never let PGaas deliver.
   publishNotReadyAddresses: true

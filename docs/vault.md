@@ -12,11 +12,11 @@ The database password still comes from pgaas-agent (Secret `eds-db`), and the fi
 This needs Vault Manager 3.0.0 or later in `infra-dev`.
 
 1. In the vault-manager repo: `make agent-image`.
-2. In Vault Manager: create the application `eds`. In **dev**, add the secrets `EDS_ERS_KEY` and `EDS_HEIMDALL_CLIENT_SECRET`.
-3. On its **Kubernetes access** tab, add namespace `product-dev`, ServiceAccount `eds` (the one EDS's pod runs as).
-4. Here: `make deploy`. Then check `kubectl -n product-dev logs deploy/eds -c vault-agent`.
+2. In Vault Manager: create the application `event-data-service`. In **dev**, add the secrets `EDS_ERS_KEY` and `EDS_HEIMDALL_CLIENT_SECRET`.
+3. On its **Kubernetes access** tab, add namespace `product-dev`, ServiceAccount `event-data-service` (the one EDS's pod runs as).
+4. Here: `make deploy`. Then check `kubectl -n product-dev logs deploy/event-data-service -c vault-agent`.
 
-**Changing a value:** update it in Vault Manager, then `kubectl -n product-dev rollout restart deploy/eds`.
+**Changing a value:** update it in Vault Manager, then `kubectl -n product-dev rollout restart deploy/event-data-service`.
 
 **The old Secrets are no longer used in kind.** `eds-ers-key` can be deleted. Keep `eds-heimdall` (`make heimdall-secret`) if
 you run EDS locally: `make backend` reads it, and without it only password logins work there.

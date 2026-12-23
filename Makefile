@@ -4,7 +4,7 @@
 SHELL := /bin/bash
 
 VERSION := $(shell awk '/<artifactId>eds<\/artifactId>/{f=1} f && /<version>/{gsub(/.*<version>|<\/version>.*/, ""); print; exit}' backend/pom.xml)
-IMAGE ?= eds:$(VERSION)
+IMAGE ?= event-data-service:$(VERSION)
 # EDS uses the local 3-broker Kafka from the Hawkeye repo (localhost:19092, :29092, :39092), so Hawkeye can watch its topic.
 HAWKEYE_DIR ?= ../hawkeye
 
@@ -89,7 +89,7 @@ pgaas-token:
 	  test -n "$$token" || { echo "no token given"; exit 1; }; \
 	  kubectl -n $(NS) create secret generic eds-pgaas-token --from-literal=PGAAS_TOKEN="$$token" \
 	    --dry-run=client -o yaml | kubectl apply -f - >/dev/null && echo "secret/eds-pgaas-token saved"
-	@kubectl -n $(NS) rollout restart deploy/eds >/dev/null 2>&1 || true
+	@kubectl -n $(NS) rollout restart deploy/event-data-service >/dev/null 2>&1 || true
 
 ## The client secret Heimdall showed once when the app "eds" was registered (Heimdall → My apps). For local runs
 ## (`make backend`): in kind EDS takes it from Vault Manager (docs/vault.md).
@@ -99,7 +99,7 @@ heimdall-secret:
 	  test -n "$$secret" || { echo "no secret given"; exit 1; }; \
 	  kubectl -n $(NS) create secret generic eds-heimdall --from-literal=EDS_HEIMDALL_CLIENT_SECRET="$$secret" \
 	    --dry-run=client -o yaml | kubectl apply -f - >/dev/null && echo "secret/eds-heimdall saved"
-	@kubectl -n $(NS) rollout restart deploy/eds >/dev/null 2>&1 || true
+	@kubectl -n $(NS) rollout restart deploy/event-data-service >/dev/null 2>&1 || true
 
 check-token:
 	@kubectl -n $(NS) get secret eds-pgaas-token >/dev/null 2>&1 || \
@@ -112,35 +112,31 @@ ers-key:
 	@printf "ERS access key for eds (ers_…): "; stty -echo 2>/dev/null; read key; stty echo 2>/dev/null; echo; \
 	  case "$$key" in ers_*) ;; *) echo "that does not look like an ERS key (ers_…)"; exit 1;; esac; \
 	  kubectl -n $(NS) create secret generic eds-ers-key --from-literal=EDS_ERS_KEY="$$key" \
-	    --dry-run=client -o yaml | kubectl label --local -f - app.kubernetes.io/part-of=eds -o yaml | kubectl apply -f - >/dev/null && echo "secret/eds-ers-key saved"
-	@kubectl -n $(NS) rollout restart deploy/eds >/dev/null 2>&1 || true
+	    --dry-run=client -o yaml | kubectl label --local -f - app.kubernetes.io/part-of=event-data-service -o yaml | kubectl apply -f - >/dev/null && echo "secret/eds-ers-key saved"
+	@kubectl -n $(NS) rollout restart deploy/event-data-service >/dev/null 2>&1 || true
 
 deploy: kafka-ready kind-load check-token
 	@# Same image tag after a rebuild: if it was already running, restart it so the pod picks up the new image.
-	@existed=$$(kubectl -n $(NS) get deploy/eds -o name 2>/dev/null); \
+	@existed=$$(kubectl -n $(NS) get deploy/event-data-service -o name 2>/dev/null); \
 	  kubectl apply -k $(OVERLAY) && \
-	  if [ -n "$$existed" ]; then kubectl -n $(NS) rollout restart deploy/eds; fi
-	@# pgaas-agent used to be a Deployment of its own; it is a sidecar in EDS's pod now, so the old one goes.
-	@kubectl -n $(NS) delete deploy/eds-pgaas-agent --ignore-not-found >/dev/null
+	  if [ -n "$$existed" ]; then kubectl -n $(NS) rollout restart deploy/event-data-service; fi
 	@# EDS waits for the Secret eds-db, which its pgaas-agent sidecar writes once PGaas sends the credentials.
-	kubectl -n $(NS) rollout status deploy/eds --timeout=300s || \
-	  { echo "Still waiting for the database: kubectl -n $(NS) logs deploy/eds -c pgaas-agent"; exit 1; }
-	@# The pod's ServiceAccount used to be called eds-pgaas-agent; now that no pod runs as it, it goes.
-	@kubectl -n $(NS) delete serviceaccount/eds-pgaas-agent --ignore-not-found >/dev/null
+	kubectl -n $(NS) rollout status deploy/event-data-service --timeout=300s || \
+	  { echo "Still waiting for the database: kubectl -n $(NS) logs deploy/event-data-service -c pgaas-agent"; exit 1; }
 	@echo "Now: make port-forward  ->  http://localhost:$(LOCAL_PORT)"
 
 status:
 	kubectl -n $(NS) get pods,svc -o wide
 	@db=$$(kubectl -n $(NS) get secret eds-db -o jsonpath='{.data.PGDATABASE}' 2>/dev/null | base64 -d); \
-	  echo "database: $${db:-not delivered yet (kubectl -n $(NS) logs deploy/eds -c pgaas-agent)}"
+	  echo "database: $${db:-not delivered yet (kubectl -n $(NS) logs deploy/event-data-service -c pgaas-agent)}"
 
 port-forward:
-	kubectl -n $(NS) port-forward svc/eds $(LOCAL_PORT):8097
+	kubectl -n $(NS) port-forward svc/event-data-service $(LOCAL_PORT):8097
 
 ## The namespace is shared with the other product apps, so only EDS's own objects go. The database stays in PGaas.
 undeploy:
 	kubectl -n $(NS) delete -k deploy/base --ignore-not-found
-	kubectl -n $(NS) delete secret -l app.kubernetes.io/part-of=eds --ignore-not-found
+	kubectl -n $(NS) delete secret -l app.kubernetes.io/part-of=event-data-service --ignore-not-found
 	kubectl -n $(NS) delete secret/eds-pgaas-token secret/eds-db --ignore-not-found
 
 clean:
