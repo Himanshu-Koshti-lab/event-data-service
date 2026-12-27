@@ -5,6 +5,10 @@ is the amount valid and under the card's limit. It saves the result of every swi
 reason) in PostgreSQL, a database it gets from [PGaas](https://github.com/Himanshu-Koshti-lab/PGaas), and shows how many swipes there were, how many were rejected and why, in a
 React UI.
 
+**Watch the video** (64 seconds, with sound):
+
+https://github.com/user-attachments/assets/2182df5c-1c0a-4165-8ef6-7a0e51a607f5
+
 ![Dashboard](docs/screenshots/dashboard.png)
 
 - **Dashboard**: swipes, approved, rejected, rejection rate, active cards; swipes over time (approved vs rejected);
